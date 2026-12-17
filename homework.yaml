@@ -1,0 +1,52 @@
+---
+- name: netology-ml
+  hosts: servers
+  gather_facts: false
+  become: true
+
+  vars:
+    packages:
+      - net-tools
+      - git
+      - tree
+      - htop
+      - mc
+      - vim
+    users:
+      - devops_1
+      - test_1
+
+  tasks:
+    - name: Проверить доступность хостов
+      ansible.builtin.ping:
+      become: false
+
+    - name: Обновить список пакетов
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Установить пакеты
+      ansible.builtin.apt:
+        name: "{{ packages }}"
+        state: present
+
+    - name: Скопировать test.txt
+      ansible.builtin.copy:
+        src: test.txt
+        dest: /tmp/test.txt
+        mode: "0644"
+
+    - name: Создать группы
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ users }}"
+
+    - name: Создать пользователей и домашние каталоги
+      ansible.builtin.user:
+        name: "{{ item }}"
+        group: "{{ item }}"
+        home: "/home/{{ item }}"
+        create_home: true
+        state: present
+      loop: "{{ users }}"
